@@ -34,6 +34,9 @@ public class TestBase {
         Configuration.headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
 
         String remoteUrl = System.getProperty("remoteUrl");
+        if (remoteUrl == null || remoteUrl.isEmpty() || "null".equals(remoteUrl)) {
+            remoteUrl = "https://user1:1234@selenoid.autotests.cloud/wd/hub";
+        }
 
         System.out.println("--- LOGGING PARAMETERS ---");
         System.out.println("baseUrl: " + Configuration.baseUrl);
@@ -54,19 +57,16 @@ public class TestBase {
             capabilities.setCapability(FirefoxOptions.FIREFOX_OPTIONS, firefoxOptions);
         }
 
-        if (remoteUrl != null && !remoteUrl.isEmpty()) {
-            Configuration.remote = remoteUrl;
+        Configuration.remote = remoteUrl;
+        Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
 
-            Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
+        capabilities.setBrowserName(Configuration.browser);
+        capabilities.setVersion(Configuration.browserVersion);
 
-            capabilities.setBrowserName(Configuration.browser);
-            capabilities.setVersion(Configuration.browserVersion);
-
-            capabilities.setCapability("selenoid:options", Map.<String, Object>of(
-                    "enableVNC", true,
-                    "enableVideo", true
-            ));
-        }
+        capabilities.setCapability("selenoid:options", Map.<String, Object>of(
+                "enableVNC", true,
+                "enableVideo", true
+        ));
 
         Configuration.browserCapabilities = capabilities;
     }
