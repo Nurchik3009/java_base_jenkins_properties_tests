@@ -28,21 +28,21 @@ public class TestBase {
 
     @BeforeAll
     static void beforeAll() {
-
         Configuration.baseUrl = System.getProperty("baseUrl", "https://demoqa.com");
         Configuration.browserSize = System.getProperty("browserSize", "1920x1080");
         Configuration.browser = System.getProperty("browser", "chrome");
+        Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
         Configuration.headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
 
-        String remoteUrl = System.getProperty("remoteUrl");
-
+        Configuration.remote = System.getProperty("remoteUrl", "https://user1:1234@selenoid.autotests.cloud/wd/hub");
 
         System.out.println("--- LOGGING PARAMETERS ---");
         System.out.println("baseUrl: " + Configuration.baseUrl);
         System.out.println("browserSize: " + Configuration.browserSize);
         System.out.println("browser: " + Configuration.browser);
+        System.out.println("browserVersion: " + Configuration.browserVersion);
         System.out.println("headless: " + Configuration.headless);
-        System.out.println("remoteUrl: " + remoteUrl);
+        System.out.println("remoteUrl: " + Configuration.remote);
         System.out.println("--------------------------");
 
         DesiredCapabilities capabilities = new DesiredCapabilities();
@@ -56,17 +56,10 @@ public class TestBase {
             capabilities.setCapability(FirefoxOptions.FIREFOX_OPTIONS, firefoxOptions);
         }
 
-        if (remoteUrl != null && !remoteUrl.isEmpty()) {
-            Configuration.remote = remoteUrl;
-            Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
-
-            System.out.println("browserVersion (remote only): " + Configuration.browserVersion);
-
-            capabilities.setCapability("selenoid:options", Map.<String, Object>of(
-                    "enableVNC", true,
-                    "enableVideo", true
-            ));
-        }
+        capabilities.setCapability("selenoid:options", Map.<String, Object>of(
+                "enableVNC", true,
+                "enableVideo", true
+        ));
 
         Configuration.browserCapabilities = capabilities;
     }
