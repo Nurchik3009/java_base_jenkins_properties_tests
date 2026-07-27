@@ -28,18 +28,15 @@ public class TestBase {
 
     @BeforeAll
     static void beforeAll() {
-        // Чтение параметров из командной строки / Jenkins
         Configuration.baseUrl = System.getProperty("baseUrl", "https://demoqa.com");
         Configuration.browserSize = System.getProperty("browserSize", "1920x1080");
         Configuration.browser = System.getProperty("browser", "chrome");
         Configuration.headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
 
-        // Читаем remoteUrl
         String remoteUrl = System.getProperty("remoteUrl");
 
         DesiredCapabilities capabilities = new DesiredCapabilities();
 
-        // Настройка опций браузера
         if ("chrome".equalsIgnoreCase(Configuration.browser)) {
             ChromeOptions chromeOptions = new ChromeOptions();
             chromeOptions.addArguments(List.of("--disable-dev-shm-usage", "--no-sandbox"));
@@ -49,11 +46,9 @@ public class TestBase {
             capabilities.setCapability(FirefoxOptions.FIREFOX_OPTIONS, firefoxOptions);
         }
 
-        // Если remoteUrl передан (запуск в Jenkins через Selenoid)
         if (remoteUrl != null && !remoteUrl.isEmpty()) {
             Configuration.remote = remoteUrl;
 
-            // Передаем версию браузера ТОЛЬКО для удаленного запуска
             Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
 
             capabilities.setCapability("selenoid:options", Map.<String, Object>of(
