@@ -32,24 +32,14 @@ public class TestBase {
         Configuration.baseUrl = System.getProperty("baseUrl", "https://demoqa.com");
         Configuration.browserSize = System.getProperty("browserSize", "1920x1080");
         Configuration.browser = System.getProperty("browser", "chrome");
-        Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
         Configuration.headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
-        Configuration.remote = System.getProperty("remoteUrl", "https://user1:1234@selenoid.autotests.cloud/wd/hub");
 
-        System.out.println("--- LOGGING PARAMETERS ---");
-        System.out.println("baseUrl: " + Configuration.baseUrl);
-        System.out.println("browserSize: " + Configuration.browserSize);
-        System.out.println("browser: " + Configuration.browser);
-        System.out.println("browserVersion: " + Configuration.browserVersion);
-        System.out.println("headless: " + Configuration.headless);
-        System.out.println("remoteUrl: " + Configuration.remote);
-        System.out.println("--------------------------");
+        // Читаем remoteUrl
+        String remoteUrl = System.getProperty("remoteUrl");
 
         DesiredCapabilities capabilities = new DesiredCapabilities();
 
-        capabilities.setBrowserName(Configuration.browser);
-        capabilities.setVersion(Configuration.browserVersion);
-
+        // Настройка опций браузера
         if ("chrome".equalsIgnoreCase(Configuration.browser)) {
             ChromeOptions chromeOptions = new ChromeOptions();
             chromeOptions.addArguments(List.of("--disable-dev-shm-usage", "--no-sandbox"));
@@ -59,11 +49,18 @@ public class TestBase {
             capabilities.setCapability(FirefoxOptions.FIREFOX_OPTIONS, firefoxOptions);
         }
 
+        // Если remoteUrl передан (запуск в Jenkins через Selenoid)
+        if (remoteUrl != null && !remoteUrl.isEmpty()) {
+            Configuration.remote = remoteUrl;
 
-        capabilities.setCapability("selenoid:options", Map.<String, Object>of(
-                "enableVNC", true,
-                "enableVideo", true
-        ));
+            // Передаем версию браузера ТОЛЬКО для удаленного запуска
+            Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
+
+            capabilities.setCapability("selenoid:options", Map.<String, Object>of(
+                    "enableVNC", true,
+                    "enableVideo", true
+            ));
+        }
 
         Configuration.browserCapabilities = capabilities;
     }
