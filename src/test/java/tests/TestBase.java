@@ -58,10 +58,13 @@ public class TestBase {
         }
 
         Configuration.remote = remoteUrl;
-        Configuration.browserVersion = System.getProperty("browserVersion", "100.0");
-
         capabilities.setBrowserName(Configuration.browser);
-        capabilities.setVersion(Configuration.browserVersion);
+
+        String bVersion = System.getProperty("browserVersion");
+        if (bVersion != null && !bVersion.isEmpty() && !"null".equals(bVersion) && !"100.0".equals(bVersion)) {
+            Configuration.browserVersion = bVersion;
+            capabilities.setVersion(bVersion);
+        }
 
         capabilities.setCapability("selenoid:options", Map.<String, Object>of(
                 "enableVNC", true,
